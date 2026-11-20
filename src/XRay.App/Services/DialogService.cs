@@ -32,4 +32,7 @@ public sealed class DialogService
 
     public void ShowInfo(string title, string message, string? detail = null) =>
         DialogWindow.Show(Application.Current.MainWindow, title, message, detail, "OK", null, false, "");
+
+    public string? PromptText(string title, string message, string initialValue) =>
+        DialogWindow.Prompt(Application.Current.MainWindow, title, message, initialValue);
 }

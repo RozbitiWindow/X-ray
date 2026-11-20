@@ -11,11 +11,13 @@
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:OverviewViewModel}"><views:OverviewView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DiskAnalyzerViewModel}"><views:DiskAnalyzerView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FileManagerViewModel}"><views:FileManagerView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PerformanceViewModel}"><views:PerformanceView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:LargeFilesViewModel}"><views:LargeFilesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DuplicatesViewModel}"><views:DuplicatesView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><views:HistoryView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView /></DataTemplate>
     </Window.Resources>
 
     <Grid>
@@ -42,8 +44,17 @@
                 </StackPanel>
 
                 <ListBox Grid.Row="1" ItemsSource="{Binding Pages}" SelectedItem="{Binding CurrentPage}"
-                         ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="Navigation"
+                         AutomationProperties.Name="Navigation"
                          KeyboardNavigation.TabNavigation="Once">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource NavItem}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Title}" Value="About X-RAY">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding Title}">
@@ -54,13 +65,14 @@
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <StackPanel Grid.Row="2" Margin="22,0,16,18">
+                <Button Grid.Row="2" Command="{Binding ShowAboutCommand}" Style="{StaticResource Button.Ghost}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="10,0,10,18"
+                        Padding="12,9" MinHeight="40" ToolTip="About X-RAY" AutomationProperties.Name="About X-RAY">
                     <StackPanel Orientation="Horizontal">
-                        <Ellipse Width="6" Height="6" Fill="{DynamicResource Status.Good}" VerticalAlignment="Center" />
-                        <TextBlock Text="Local only · no telemetry" Margin="8,0,0,0" FontSize="11" Foreground="{DynamicResource Text.Tertiary}" />
+                        <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="15" Width="20" />
+                        <TextBlock Text="{Binding Version}" Margin="12,0,0,0" FontSize="13.5" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="{Binding Version}" FontSize="11" Foreground="{DynamicResource Text.Tertiary}" Margin="14,4,0,0" />
-                </StackPanel>
+                </Button>
             </Grid>
         </Border>
 

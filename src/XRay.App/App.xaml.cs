@@ -54,11 +54,13 @@ public partial class App : Application
 
         services.AddSingleton<OverviewViewModel>();
         services.AddSingleton<DiskAnalyzerViewModel>();
+        services.AddSingleton<FileManagerViewModel>();
         services.AddSingleton<PerformanceViewModel>();
         services.AddSingleton<LargeFilesViewModel>();
         services.AddSingleton<DuplicatesViewModel>();
         services.AddSingleton<HistoryViewModel>();
         services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton<AboutViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

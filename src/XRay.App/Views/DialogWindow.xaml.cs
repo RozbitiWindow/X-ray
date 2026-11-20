@@ -52,6 +52,23 @@ public partial class DialogWindow : Window
         return dialog.ShowDialog() == true;
     }
 
+    public static string? Prompt(Window? owner, string title, string message, string initialValue)
+    {
+        var dialog = new DialogWindow { Owner = owner is { IsVisible: true } ? owner : null };
+        if (dialog.Owner is null) dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        dialog.TitleText.Text = title;
+        dialog.MessageText.Text = message;
+        dialog.IconText.Text = "";
+        dialog.OkButton.Content = "Rename";
+        dialog.CancelButton.Content = "Cancel";
+        dialog.DetailBorder.Visibility = Visibility.Visible;
+        dialog.DetailText.IsReadOnly = false;
+        dialog.DetailText.TextWrapping = TextWrapping.NoWrap;
+        dialog.DetailText.Text = initialValue;
+        dialog.ContentRendered += (_, _) => { dialog.DetailText.Focus(); dialog.DetailText.SelectAll(); };
+        return dialog.ShowDialog() == true ? dialog.DetailText.Text : null;
+    }
+
     private void OnOk(object sender, RoutedEventArgs e) => DialogResult = true;
 
     private void OnCancel(object sender, RoutedEventArgs e) => DialogResult = false;

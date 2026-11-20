@@ -12,4 +12,5 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         SourceInitialized += (_, _) => theme.ApplyTitleBar(this);
     }
+
 }
