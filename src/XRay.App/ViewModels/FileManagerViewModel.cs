@@ -2,11 +2,13 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using XRay.App.Services;
+using XRay.Core.Duplicates;
 using XRay.Core.Scanning;
 
 namespace XRay.App.ViewModels;
@@ -26,6 +28,7 @@ public sealed partial class FileManagerViewModel : PageViewModel
     private readonly DialogService _dialogs;
     private readonly IDirectoryScanner _scanner;
     private readonly AppLifetime _lifetime;
+    private readonly IFileRecycler _recycler;
     private readonly IDirectoryReader _reader = FileSystemDirectoryReader.Instance;
     private readonly List<FileManagerEntry> _allItems = [];
     private readonly Stack<string> _back = new();
@@ -44,11 +47,12 @@ public sealed partial class FileManagerViewModel : PageViewModel
     public ObservableCollection<FilePathSegment> Breadcrumbs { get; } = [];
     public ObservableCollection<FileManagerEntry> SelectedEntries { get; } = [];
 
-    public FileManagerViewModel(SettingsService settings, DialogService dialogs, IDirectoryScanner scanner, AppLifetime lifetime)
+    public FileManagerViewModel(SettingsService settings, DialogService dialogs, IDirectoryScanner scanner, AppLifetime lifetime, IFileRecycler recycler)
     {
         _dialogs = dialogs;
         _scanner = scanner;
         _lifetime = lifetime;
+        _recycler = recycler;
         _currentPath = settings.DefaultScanPath;
     }
 
@@ -131,6 +135,50 @@ public sealed partial class FileManagerViewModel : PageViewModel
         PropertiesSelectedCommand.NotifyCanExecuteChanged();
         CopySelectedCommand.NotifyCanExecuteChanged();
         CutSelectedCommand.NotifyCanExecuteChanged();
+        DeleteSelectedCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void DeleteSelected()
+    {
+        FileManagerEntry[] selected = SelectedEntries.ToArray();
+        if (selected.Length == 0) return;
+
+        var detail = new StringBuilder();
+        foreach (FileManagerEntry item in selected.Take(300)) detail.AppendLine(item.FullPath);
+        if (selected.Length > 300) detail.AppendLine($"… and {selected.Length - 300} more");
+
+        if (!_dialogs.Confirm(
+                $"Delete {selected.Length} selected item(s)?",
+                $"Move {selected.Length} item(s) to the Recycle Bin? You can restore them from the Recycle Bin until it is emptied.",
+                "Delete", detail.ToString(), destructive: true)) return;
+
+        var recycled = new List<string>();
+        var failed = new List<string>();
+        foreach (FileManagerEntry item in selected)
+        {
+            try
+            {
+                if (!PathExists(item.FullPath)) throw new FileNotFoundException("The item no longer exists.", item.FullPath);
+                _recycler.Recycle(item.FullPath);
+                if (PathExists(item.FullPath)) throw new IOException("Windows did not move the item to the Recycle Bin.");
+                recycled.Add(item.FullPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or System.Security.SecurityException or OperationCanceledException or System.ComponentModel.Win32Exception)
+            {
+                failed.Add($"{item.FullPath}\n    {ex.Message}");
+            }
+        }
+
+        if (recycled.Count > 0)
+        {
+            _undo.Clear();
+            UndoCommand.NotifyCanExecuteChanged();
+            StatusMessage = $"Moved {recycled.Count} item(s) to the Recycle Bin.";
+            _ = NavigateToAsync(CurrentPath, false);
+        }
+        if (failed.Count > 0)
+            _dialogs.ShowInfo($"{failed.Count} item(s) were not deleted", "These items were left in place.", string.Join(Environment.NewLine + Environment.NewLine, failed.Take(100)));
     }
 
     [RelayCommand]

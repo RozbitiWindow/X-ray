@@ -40,7 +40,8 @@ public partial class App : Application
         services.AddSingleton(sp => new SnapshotStore(paths.SnapshotsDirectory, sp.GetRequiredService<ILogger<SnapshotStore>>()));
         services.AddSingleton<IDirectoryScanner>(sp => new DirectoryScanner(logger: sp.GetRequiredService<ILogger<DirectoryScanner>>()));
         services.AddSingleton(_ => new DuplicateFinder());
-        services.AddSingleton(_ => new DuplicateCleaner(new ShellRecycler()));
+        services.AddSingleton<IFileRecycler, ShellRecycler>();
+        services.AddSingleton(sp => new DuplicateCleaner(sp.GetRequiredService<IFileRecycler>()));
 
         services.AddSingleton<AppLifetime>();
         services.AddSingleton<SettingsService>();

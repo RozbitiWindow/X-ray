@@ -124,6 +124,19 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <TextBlock Grid.Row="5" Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" Margin="2,8,0,0" />
+        <Grid Grid.Row="5" Margin="2,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Style="{StaticResource Button.Danger}" Command="{Binding DeleteSelectedCommand}"
+                    MinWidth="110" AutomationProperties.Name="Delete selected items" ToolTip="Move selected items to the Recycle Bin">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0" />
+                    <TextBlock Text="Delete" />
+                </StackPanel>
+            </Button>
+        </Grid>
     </Grid>
 </UserControl>
